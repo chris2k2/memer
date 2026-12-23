@@ -12,27 +12,28 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    outputs:
-      release_created: ${{ steps.rp.outputs.release_created }}
-      tag_name: ${{ steps.rp.outputs.tag_name }}
     steps:
       - name: Release Please
         uses: googleapis/release-please-action@v4
         with:
           release-type: simple
 
+  # Laeuft nach jedem Push: Der Major-Tag (v2, v3, ...) zeigt danach immer auf das neueste Release.
+  # Nicht an release_created gekoppelt, die Ausgabe kam beim Release 2.0.0 nicht an.
   move-major:
     needs: release
-    if: ${{ needs.release.outputs.release_created == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - name: Move major tag (v1, v2, ...) to latest tag
-        env:
-          TAG: ${{ needs.release.outputs.tag_name }}
+      - name: Move major tag to latest release
         run: |
-          MAJOR="${TAG%%.*}"
           git fetch --tags --force
-          git tag -f "$MAJOR" "$TAG"
-          git push -f origin "$MAJOR"
+          TAG=$(git tag --list 'v*.*.*' --sort=-v:refname | head -n 1)
+          MAJOR="${TAG%%.*}"
+          if [ "$(git rev-parse -q --verify "refs/tags/$MAJOR^{commit}")" = "$(git rev-parse "$TAG^{commit}")" ]; then
+            echo "$MAJOR zeigt schon auf $TAG"
+            exit 0
+          fi
+          git tag -f "$MAJOR" "$TAG^{commit}"
+          git push -f origin "refs/tags/$MAJOR"
