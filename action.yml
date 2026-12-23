@@ -12,31 +12,22 @@ runs:
       with:
         fetch-depth: 0
 
-    - name: Get changed files
-      id: diff
-      shell: bash
-      run: |
-        # YAML-time → Shell-Variablen festlegen
-        BASE="${{ github.event.before }}"
-        HEAD="${{ github.sha }}"
-
-        # Optional: für Folge-Steps persistieren
-        echo "BASE=$BASE" >> "$GITHUB_ENV"
-        echo "HEAD=$HEAD" >> "$GITHUB_ENV"
-
-        git diff --name-only "$BASE" "$HEAD" > changed.txt
-        echo "changed=$(tr '\n' ' ' < changed.txt)" >> "$GITHUB_OUTPUT"
-
     - name: Install Node
       uses: actions/setup-node@v4
       with:
         node-version: '22'
 
-    - name: Run OpenAI review
+    - name: Run Copilot review
       shell: bash
       env:
-        # kommt vom aufrufenden Workflow (siehe unten)
-        OPENAI_API_KEY: ${{ env.OPENAI_API_KEY }}
+        # COPILOT_GITHUB_TOKEN kommt vom aufrufenden Workflow
+        BASE: ${{ github.event.before }}
+        HEAD: ${{ github.sha }}
+        COPILOT_VERSION: "1.0.129"
       run: |
-        npm i -g axios
-        node ${{ github.action_path }}/ai_review.js "$BASE" "$HEAD"
+        if npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/copilot" "@github/copilot@$COPILOT_VERSION"; then
+          export COPILOT_BIN="$RUNNER_TEMP/copilot/node_modules/.bin/copilot"
+          node "$GITHUB_ACTION_PATH/ai_review.js" "$BASE" "$HEAD"
+        else
+          echo "::warning title=AI Review uebersprungen::Copilot CLI konnte nicht installiert werden."
+        fi

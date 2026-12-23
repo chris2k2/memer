@@ -28,8 +28,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - name: Move v1 to latest tag
+      - name: Move major tag (v1, v2, ...) to latest tag
+        env:
+          TAG: ${{ needs.release.outputs.tag_name }}
         run: |
+          MAJOR="${TAG%%.*}"
           git fetch --tags --force
-          git tag -f v1 "${{ needs.release.outputs.tag_name }}"
-          git push -f origin v1
+          git tag -f "$MAJOR" "$TAG"
+          git push -f origin "$MAJOR"
