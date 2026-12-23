@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.0.0](https://github.com/chris2k2/memer/compare/v1.0.5...v2.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* OPENAI_API_KEY is replaced by COPILOT_GITHUB_TOKEN, a fine-grained PAT with the Copilot Requests permission.
+
+### Features
+
+* use GitHub Copilot CLI instead of OpenAI ([434f97d](https://github.com/chris2k2/memer/commit/434f97dcbfe3ec0980071aa91dc3c692db6757ed))
+
+
+### Bug Fixes
+
+* replace retired gpt-5 with gpt-6.2-sol ([5452811](https://github.com/chris2k2/memer/commit/54528111b71c0d5bcb5622e572d859f6c5213ada))
+
 ## [1.0.5](https://github.com/chris2k2/memer/compare/v1.0.4...v1.0.5) (2026-03-30)
 
 
