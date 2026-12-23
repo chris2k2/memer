@@ -67,7 +67,7 @@ Bewerte den Commit anschließend als Meme, nutze dafür folgenden Service: https
 
 // ---- OpenAI Responses API Call ----
 const reqBody = JSON.stringify({
-    model: "gpt-5",
+    model: "gpt-6.2-sol",
     input: [
         { role: "system", content: systemPrompt },
         { role: "user", content: diff }
@@ -147,7 +147,7 @@ function callOpenAI(body) {
         const markdown = await callOpenAI(reqBody);
         const summaryPath = process.env.GITHUB_STEP_SUMMARY;
         if (summaryPath) {
-            const header = `# AI Commit Review (GPT-5)\n\n`;
+            const header = `# AI Commit Review (GPT-6.2 Sol)\n\n`;
             // Nur Text anhängen – kein JSON, kein Debug
             fs.appendFileSync(summaryPath, header + markdown + "\n");
             console.log("Summary geschrieben →", summaryPath);
